@@ -1,0 +1,15 @@
+<div class="card">
+  <div class="card-header">
+    <h1><%= @project.name %></h1>
+  </div>
+  <div class="card-body">
+    <p>
+      <strong>Status:</strong>
+      <%= @project.status.humanize %>
+    </p>
+  </div>
+  <div class="card-footer">
+    <%= link_to 'Edit', edit_project_path(@project), class: 'btn btn-secondary' %>
+    <%= link_to 'Back', projects_path, class: 'btn btn-primary' %>
+  </div>
+</div>
