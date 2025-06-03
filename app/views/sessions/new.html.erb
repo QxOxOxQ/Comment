@@ -1,0 +1,67 @@
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 col-lg-5">
+    <div class="text-center mb-5">
+      <div class="icon-circle icon-circle-xl bg-primary bg-opacity-10 p-4 mb-3">
+        <i class="bi bi-chat-square-text text-primary display-1"></i>
+      </div>
+      <h1 class="h2 mt-3 fw-bold">Project Conversation</h1>
+      <p class="lead text-muted">Sign in to manage your projects</p>
+    </div>
+
+    <div class="card shadow">
+      <div class="card-header text-white bg-gradient-primary">
+        <h2 class="h4 mb-0 d-flex align-items-center">
+          <span class="icon-circle icon-circle-md bg-white bg-opacity-20 p-1 me-2">
+            <i class="bi bi-box-arrow-in-right"></i>
+          </span>
+          Login to Your Account
+        </h2>
+      </div>
+      <div class="card-body p-4">
+        <%= form_with(url: login_path, method: :post) do |form| %>
+          <div class="mb-4">
+            <%= form.label :email, class: "form-label fw-bold" %>
+            <div class="input-group shadow-sm">
+              <span class="input-group-text border-end-0">
+                <i class="bi bi-envelope text-primary"></i>
+              </span>
+              <%= form.email_field :email, class: "form-control border-start-0", placeholder: "Enter your email address", autofocus: true, required: true %>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <%= form.label :password, class: "form-label fw-bold" %>
+            <div class="input-group shadow-sm">
+              <span class="input-group-text border-end-0">
+                <i class="bi bi-lock text-primary"></i>
+              </span>
+              <%= form.password_field :password, class: "form-control border-start-0", placeholder: "Enter your password" %>
+            </div>
+            <div class="form-text mt-2">
+              <i class="bi bi-info-circle me-1"></i>
+              For demo purposes, any password will work.
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="form-check">
+              <%= form.check_box :remember_me, class: "form-check-input" %>
+              <%= form.label :remember_me, "Remember me", class: "form-check-label" %>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <%= form.submit "Sign In", class: "btn btn-primary btn-lg shadow-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 p-3 rounded-3 bg-gradient-primary-lighter">
+      <p class="text-muted mb-0">
+        <i class="bi bi-question-circle me-1"></i>
+        Don't have an account? Contact your administrator.
+      </p>
+    </div>
+  </div>
+</div>

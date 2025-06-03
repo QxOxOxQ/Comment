@@ -1,15 +1,174 @@
-<div class="card">
-  <div class="card-header">
-    <h1><%= @project.name %></h1>
+<div class="card mb-4 shadow">
+  <div class="card-header text-white bg-gradient-primary">
+    <div class="d-flex justify-content-between align-items-center">
+      <h1 class="mb-0 text-white"><i class="bi bi-kanban me-2"></i><%= @project.name %></h1>
+      <span class="badge <%= status_badge_class(@project.status) %> fs-6 shadow-sm"><%= @project.status.humanize %></span>
+    </div>
   </div>
   <div class="card-body">
-    <p>
-      <strong>Status:</strong>
-      <%= @project.status.humanize %>
-    </p>
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <p class="mb-0 d-flex align-items-center">
+          <i class="bi bi-calendar3 me-2 text-primary fs-5"></i>
+          <span>
+            <strong>Created:</strong>
+            <%= @project.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+          </span>
+        </p>
+      </div>
+      <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <%= link_to projects_path, class: 'btn btn-outline-secondary shadow-sm' do %>
+          <i class="bi bi-arrow-left me-1"></i> Back to Projects
+        <% end %>
+      </div>
+    </div>
   </div>
-  <div class="card-footer">
-    <%= link_to 'Edit', edit_project_path(@project), class: 'btn btn-secondary' %>
-    <%= link_to 'Back', projects_path, class: 'btn btn-primary' %>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-4 shadow">
+      <div class="card-header bg-light">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-clock-history me-2 text-primary fs-4"></i>
+          <h2 class="h5 mb-0">Project Timeline</h2>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <% if @events.any? %>
+          <div class="timeline">
+            <% @events.each do |event| %>
+              <div class="timeline-item">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div class="d-flex align-items-center">
+                    <div class="me-2">
+                      <% if event.eventable_type == 'Comment' %>
+                        <span class="icon-circle icon-circle-lg bg-primary bg-opacity-10 text-primary p-2">
+                          <i class="bi bi-chat-text fs-5"></i>
+                        </span>
+                      <% elsif event.eventable_type == 'StatusChange' %>
+                        <span class="icon-circle icon-circle-lg bg-secondary bg-opacity-10 text-secondary p-2">
+                          <i class="bi bi-arrow-repeat fs-5"></i>
+                        </span>
+                      <% end %>
+                    </div>
+                    <div>
+                      <strong class="d-block mb-1"><%= event.user.email %></strong>
+                      <small class="text-muted d-flex align-items-center">
+                        <i class="bi bi-clock me-1"></i>
+                        <%= event.created_at.strftime("%b %d, %Y at %I:%M %p") %> 
+                        <span class="badge bg-light text-secondary ms-2 fw-normal">
+                          <%= time_ago_in_words(event.created_at) %> ago
+                        </span>
+                      </small>
+                    </div>
+                  </div>
+                </div>
+
+                <% if event.eventable_type == 'Comment' %>
+                  <div class="comment-content">
+                    <%= simple_format(event.eventable.content) %>
+                  </div>
+                <% elsif event.eventable_type == 'StatusChange' %>
+                  <div class="p-3 bg-light bg-opacity-50 rounded-3 border-start border-4 border-secondary">
+                    <p class="mb-0 d-flex align-items-center flex-wrap">
+                      <span class="me-2">Changed status from</span>
+                      <span class="badge <%= status_badge_class(event.eventable.old_status) %> me-2 shadow-sm"><%= event.eventable.old_status.humanize %></span> 
+                      <i class="bi bi-arrow-right mx-2 text-secondary"></i>
+                      <span class="badge <%= status_badge_class(event.eventable.new_status) %> shadow-sm"><%= event.eventable.new_status.humanize %></span>
+                    </p>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-5 bg-light bg-opacity-50 rounded-3">
+            <i class="bi bi-calendar-x display-4 text-secondary opacity-50 mb-3"></i>
+            <h3 class="h4 mb-3">No activity yet</h3>
+            <p class="text-muted mb-4">This project doesn't have any activity yet.</p>
+            <div class="d-flex justify-content-center gap-3">
+              <button class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-chat-dots me-1"></i> Add Comment
+              </button>
+              <button class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-repeat me-1"></i> Update Status
+              </button>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card mb-4 shadow">
+      <div class="card-header bg-gradient-primary-light">
+        <div class="d-flex align-items-center">
+          <span class="icon-circle icon-circle-md bg-primary bg-opacity-10 text-primary p-2 me-2">
+            <i class="bi bi-arrow-repeat"></i>
+          </span>
+          <h2 class="h5 mb-0">Update Status</h2>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <%= form_with(model: @project, url: project_status_changes_path(@project), method: :post) do |form| %>
+          <div class="mb-4">
+            <%= form.label :status, class: "form-label fw-bold" %>
+            <div class="input-group shadow-sm">
+              <span class="input-group-text border-end-0">
+                <i class="bi bi-tag text-primary"></i>
+              </span>
+              <%= form.select :status, Project.statuses.keys.map { |status| [status.humanize, status] }, 
+                  { selected: @project.status }, 
+                  class: "form-select border-start-0" %>
+            </div>
+            <div class="form-text mt-2">
+              <i class="bi bi-info-circle me-1"></i>
+              Select the new status for this project
+            </div>
+          </div>
+          <div class="d-grid">
+            <%= form.submit "Update Status", class: "btn btn-primary btn-lg shadow-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card shadow">
+      <div class="card-header bg-gradient-primary-light">
+        <div class="d-flex align-items-center">
+          <span class="icon-circle icon-circle-md bg-primary bg-opacity-10 text-primary p-2 me-2">
+            <i class="bi bi-chat-dots"></i>
+          </span>
+          <h2 class="h5 mb-0">Add Comment</h2>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <%= form_with(model: Comment.new, url: project_comments_path(@project), method: :post) do |form| %>
+          <div class="mb-4">
+            <%= form.label :content, "Your comment", class: "form-label fw-bold" %>
+            <div class="input-group shadow-sm mb-2">
+              <span class="input-group-text border-end-0">
+                <i class="bi bi-chat text-primary"></i>
+              </span>
+              <%= form.text_area :content, 
+                  rows: 4, 
+                  class: "form-control border-start-0", 
+                  placeholder: "Share your thoughts...",
+                  aria: { describedby: "commentHelp" } 
+              %>
+            </div>
+            <div id="commentHelp" class="form-text mt-2">
+              <i class="bi bi-info-circle me-1"></i>
+              Comments will be visible to all project members
+            </div>
+          </div>
+          <div class="d-grid">
+            <%= form.submit "Post Comment", class: "btn btn-primary btn-lg shadow-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
   </div>
 </div>

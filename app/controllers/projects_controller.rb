@@ -1,18 +1,16 @@
 class ProjectsController < ApplicationController
-  before_action :set_project, only: [:show, :edit, :update, :destroy]
+  before_action :set_project, only: [:show, :destroy]
 
   def index
     @projects = Project.all
   end
 
   def show
+    @events = @project.events.includes(:eventable, :user).order(created_at: :asc)
   end
 
   def new
     @project = Project.new
-  end
-
-  def edit
   end
 
   def create
@@ -22,14 +20,6 @@ class ProjectsController < ApplicationController
       redirect_to @project, notice: 'Project was successfully created.'
     else
       render :new, status: :unprocessable_entity
-    end
-  end
-
-  def update
-    if @project.update(project_params)
-      redirect_to @project, notice: 'Project was successfully updated.'
-    else
-      render :edit, status: :unprocessable_entity
     end
   end
 
@@ -44,6 +34,6 @@ class ProjectsController < ApplicationController
     end
 
     def project_params
-      params.require(:project).permit(:name, :status)
+      params.require(:project).permit(:name)
     end
 end

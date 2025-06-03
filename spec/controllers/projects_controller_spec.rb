@@ -32,13 +32,6 @@ RSpec.describe ProjectsController, type: :controller do
     end
   end
 
-  describe "GET #edit" do
-    it "returns a success response" do
-      project = Project.create! valid_attributes
-      get :edit, params: { id: project.to_param }
-      expect(response).to be_successful
-    end
-  end
 
   describe "POST #create" do
     context "with valid params" do
@@ -62,35 +55,6 @@ RSpec.describe ProjectsController, type: :controller do
     end
   end
 
-  describe "PUT #update" do
-    context "with valid params" do
-      let(:new_attributes) {
-        { name: 'Updated Project', status: 'in_progress' }
-      }
-
-      it "updates the requested project" do
-        project = Project.create! valid_attributes
-        put :update, params: { id: project.to_param, project: new_attributes }
-        project.reload
-        expect(project.name).to eq('Updated Project')
-        expect(project.status).to eq('in_progress')
-      end
-
-      it "redirects to the project" do
-        project = Project.create! valid_attributes
-        put :update, params: { id: project.to_param, project: valid_attributes }
-        expect(response).to redirect_to(project)
-      end
-    end
-
-    context "with invalid params" do
-      it "returns a success response (i.e. to display the 'edit' template)" do
-        project = Project.create! valid_attributes
-        put :update, params: { id: project.to_param, project: invalid_attributes }
-        expect(response).to have_http_status(:unprocessable_entity)
-      end
-    end
-  end
 
   describe "DELETE #destroy" do
     it "destroys the requested project" do
